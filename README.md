@@ -1,0 +1,1 @@
+# Deteksi-Teks-Buatan-AI-dan-Tulisan-Manusia
