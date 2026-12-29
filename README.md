@@ -104,8 +104,8 @@ Evaluasi dilakukan pada **6.000 data uji (test set)** yang belum pernah dilihat 
 
 | Model | Accuracy | Precision | Recall | F1-Score |
 | :--- | :---: | :---: | :---: | :---: |
-| **BiLSTM** | `lihat metrics.json` | `lihat metrics.json` | `lihat metrics.json` | `lihat metrics.json` |
-| **DistilBERT** | `lihat metrics.json` | `lihat metrics.json` | `lihat metrics.json` | `lihat metrics.json` |
+| **BiLSTM** | 98.92% | 98.54% | 99.30% | 98.92% |
+| **DistilBERT** | 99.67% | 99.60% | 99.73% | 99.67% |
 
 ### 4.2 Confusion Matrix
 
