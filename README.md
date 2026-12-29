@@ -31,4 +31,4 @@ python app.py
 | DistilBERT | ...% | ...% | ...% | ...% |
 
 ## 5. Live Demo Link
-- **Frontend (GitHub Pages):** `https://USERNAME_ANDA.github.io/ai-vs-human-detector/`
+- **Frontend (GitHub Pages):** `https://dickyput.github.io/Deteksi-Teks-Buatan-AI-dan-Tulisan-Manusia/`
