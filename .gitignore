@@ -1,0 +1,14 @@
+# Dataset besar (jangan di-push ke GitHub)
+dataset/*.csv
+dataset/*.zip
+
+# Python cache & virtual env
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.env
+
+# Training results sementara
+results/
+logs/

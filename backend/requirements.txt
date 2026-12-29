@@ -1,0 +1,10 @@
+flask
+flask-cors
+gunicorn
+numpy
+joblib
+tensorflow
+torch
+transformers
+lime
+scikit-learn
