@@ -49,4 +49,170 @@
     .chip.ai { background: rgba(249,115,22,0.22); color: #fdba74; border: 1px solid var(--ai); }
     .chip.human { background: rgba(56,189,248,0.22); color: #7dd3fc; border: 1px solid var(--human); }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { text-align: left; padding: 10px; border-bottom:
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.85rem; text-transform: uppercase; }
+    .status { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🤖 Deteksi Teks Buatan AI vs. Tulisan Manusia</h1>
+      <p>Perbandingan Model Deep Learning <b>BiLSTM</b> &amp; <b>DistilBERT</b> dengan <b>Explainable AI (LIME)</b></p>
+    </header>
+
+    <!-- KONFIGURASI API -->
+    <div class="card">
+      <label for="apiUrl">URL Backend Flask API (Cloudflare Tunnel / Lokal / Hugging Face):</label>
+      <div class="row" style="margin-bottom:0;">
+        <input type="text" id="apiUrl" value="https://nottingham-norfolk-needed-serial.trycloudflare.com" style="flex:1;" />
+        <button class="secondary" onclick="loadMetrics()">Hubungkan &amp; Muat Metrik</button>
+      </div>
+      <div id="apiStatus" class="status">Status: Siap dihubungkan ke server Flask.</div>
+    </div>
+
+    <!-- FORM DETEKSI -->
+    <div class="card">
+      <div class="row">
+        <div style="flex:1; min-width:220px;">
+          <label for="modelSelect">Pilih Model Deep Learning:</label>
+          <select id="modelSelect">
+            <option value="bilstm">BiLSTM (Cepat &amp; Ringan)</option>
+            <option value="distilbert">DistilBERT (Akurasi Tinggi)</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:8px; align-items:flex-end; padding-top:20px;">
+          <button class="secondary" onclick="fillSample('ai')">Contoh Teks AI</button>
+          <button class="secondary" onclick="fillSample('human')">Contoh Teks Manusia</button>
+        </div>
+      </div>
+
+      <label for="inputText">Masukkan Teks / Esai (Bahasa Inggris):</label>
+      <textarea id="inputText" placeholder="Tempelkan paragraf esai di sini..."></textarea>
+
+      <div class="row" style="margin-top:14px; justify-content:space-between;">
+        <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer;">
+          <input type="checkbox" id="useLime" checked /> Aktifkan Explainable AI (LIME)
+        </label>
+        <button id="btnPredict" onclick="analyzeText()">🔍 Analisis Teks</button>
+      </div>
+
+      <!-- HASIL PREDIKSI -->
+      <div id="resultBox" class="result-box">
+        <div id="resultBadge" class="badge"></div>
+
+        <div class="bar-wrap">
+          <div class="bar-label"><span>Tulisan Manusia (Human)</span><span id="txtHuman">0%</span></div>
+          <div class="bar-bg"><div id="barHuman" class="bar-fill" style="background:var(--human); width:0%;"></div></div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-label"><span>Buatan AI (AI-Generated)</span><span id="txtAi">0%</span></div>
+          <div class="bar-bg"><div id="barAi" class="bar-fill" style="background:var(--ai); width:0%;"></div></div>
+        </div>
+
+        <div id="limeSection" style="margin-top:18px;">
+          <label><b>Explainable AI (LIME) — Kata Paling Berpengaruh:</b></label>
+          <div class="status" style="margin-top:0;">Oranye = mendorong ke arah <b>AI</b> | Biru = mendorong ke arah <b>Manusia</b></div>
+          <div id="limeChips" class="lime-chips"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABEL PERBANDINGAN MODEL -->
+    <div class="card">
+      <h3 style="margin-top:0;">Perbandingan Performa Model (Test Set)</h3>
+      <table>
+        <thead>
+          <tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-Score</th></tr>
+        </thead>
+        <tbody id="metricsBody">
+          <tr><td>BiLSTM</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+          <tr><td>DistilBERT</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const samples = {
+      ai: "In today's rapidly evolving technological landscape, artificial intelligence plays a pivotal role in transforming education. Furthermore, automated learning systems offer personalized pathways that significantly enhance student engagement and overall academic outcomes.",
+      human: "Honestly, I didn't expect our group project to work out this well. We stayed up till 2 AM fixing a weird bug in the code, drank way too much coffee, and somehow managed to finish the slides right before class started."
+    };
+
+    function fillSample(type) {
+      document.getElementById("inputText").value = samples[type];
+    }
+
+    async function loadMetrics() {
+      const url = document.getElementById("apiUrl").value.replace(/\/$/, "");
+      const status = document.getElementById("apiStatus");
+      try {
+        const res = await fetch(`${url}/api/metrics`);
+        const data = await res.json();
+        document.getElementById("metricsBody").innerHTML = `
+          <tr><td><b>BiLSTM</b></td><td>${data.bilstm.accuracy}%</td><td>${data.bilstm.precision}%</td><td>${data.bilstm.recall}%</td><td>${data.bilstm.f1_score}%</td></tr>
+          <tr><td><b>DistilBERT</b></td><td>${data.distilbert.accuracy}%</td><td>${data.distilbert.precision}%</td><td>${data.distilbert.recall}%</td><td>${data.distilbert.f1_score}%</td></tr>
+        `;
+        status.textContent = "Terhubung ke backend Flask!";
+        status.style.color = "#4ade80";
+      } catch (err) {
+        status.textContent = "Gagal terhubung. Pastikan backend Flask sedang berjalan.";
+        status.style.color = "#f87171";
+      }
+    }
+
+    async function analyzeText() {
+      const url = document.getElementById("apiUrl").value.replace(/\/$/, "");
+      const text = document.getElementById("inputText").value.trim();
+      const model = document.getElementById("modelSelect").value;
+      const use_lime = document.getElementById("useLime").checked;
+      const btn = document.getElementById("btnPredict");
+
+      if (!text) return alert("Masukkan teks terlebih dahulu!");
+      btn.disabled = true;
+      btn.textContent = "Menganalisis...";
+
+      try {
+        const res = await fetch(`${url}/api/predict`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, model, use_lime })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Terjadi kesalahan");
+
+        const badge = document.getElementById("resultBadge");
+        const isAi = data.label === "AI-Generated";
+        badge.className = `badge ${isAi ? "ai" : "human"}`;
+        badge.textContent = isAi ? "Prediksi: Teks Buatan AI" : "Prediksi: Tulisan Manusia";
+
+        document.getElementById("txtHuman").textContent = `${data.prob_human}%`;
+        document.getElementById("barHuman").style.width = `${data.prob_human}%`;
+        document.getElementById("txtAi").textContent = `${data.prob_ai}%`;
+        document.getElementById("barAi").style.width = `${data.prob_ai}%`;
+
+        const limeChips = document.getElementById("limeChips");
+        limeChips.innerHTML = "";
+        if (data.lime && data.lime.length > 0) {
+          document.getElementById("limeSection").style.display = "block";
+          data.lime.forEach(item => {
+            const cls = item.weight > 0 ? "ai" : "human";
+            const sign = item.weight > 0 ? "+" : "";
+            limeChips.innerHTML += `<span class="chip ${cls}">${item.word} (${sign}${item.weight})</span>`;
+          });
+        } else {
+          document.getElementById("limeSection").style.display = "none";
+        }
+        document.getElementById("resultBox").style.display = "block";
+      } catch (err) {
+        alert("Gagal memproses: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔍 Analisis Teks";
+      }
+    }
+
+    loadMetrics();
+  </script>
+</body>
+</html>
