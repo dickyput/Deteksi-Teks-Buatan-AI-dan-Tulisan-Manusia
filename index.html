@@ -63,9 +63,9 @@
 
     <!-- KONFIGURASI API -->
     <div class="card">
-      <label for="apiUrl">URL Backend Flask API (Cloudflare Tunnel / Lokal / Hugging Face):</label>
+      <label for="apiUrl">URL Backend Flask API (Lokal atau Hugging Face / Render):</label>
       <div class="row" style="margin-bottom:0;">
-        <input type="text" id="apiUrl" value="https://nottingham-norfolk-needed-serial.trycloudflare.com" style="flex:1;" />
+        <input type="text" id="apiUrl" value="http://127.0.0.1:5000" style="flex:1;" />
         <button class="secondary" onclick="loadMetrics()">Hubungkan &amp; Muat Metrik</button>
       </div>
       <div id="apiStatus" class="status">Status: Siap dihubungkan ke server Flask.</div>
@@ -102,16 +102,16 @@
         <div id="resultBadge" class="badge"></div>
 
         <div class="bar-wrap">
-          <div class="bar-label"><span>Tulisan Manusia (Human)</span><span id="txtHuman">0%</span></div>
+          <div class="bar-label"><span> Tulisan Manusia (Human)</span><span id="txtHuman">0%</span></div>
           <div class="bar-bg"><div id="barHuman" class="bar-fill" style="background:var(--human); width:0%;"></div></div>
         </div>
         <div class="bar-wrap">
-          <div class="bar-label"><span>Buatan AI (AI-Generated)</span><span id="txtAi">0%</span></div>
+          <div class="bar-label"><span> Buatan AI (AI-Generated)</span><span id="txtAi">0%</span></div>
           <div class="bar-bg"><div id="barAi" class="bar-fill" style="background:var(--ai); width:0%;"></div></div>
         </div>
 
         <div id="limeSection" style="margin-top:18px;">
-          <label><b>Explainable AI (LIME) — Kata Paling Berpengaruh:</b></label>
+          <label><b> Explainable AI (LIME) — Kata Paling Berpengaruh:</b></label>
           <div class="status" style="margin-top:0;">Oranye = mendorong ke arah <b>AI</b> | Biru = mendorong ke arah <b>Manusia</b></div>
           <div id="limeChips" class="lime-chips"></div>
         </div>
@@ -120,7 +120,7 @@
 
     <!-- TABEL PERBANDINGAN MODEL -->
     <div class="card">
-      <h3 style="margin-top:0;">Perbandingan Performa Model (Test Set)</h3>
+      <h3 style="margin-top:0;"> Perbandingan Performa Model (Test Set)</h3>
       <table>
         <thead>
           <tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-Score</th></tr>
@@ -153,10 +153,10 @@
           <tr><td><b>BiLSTM</b></td><td>${data.bilstm.accuracy}%</td><td>${data.bilstm.precision}%</td><td>${data.bilstm.recall}%</td><td>${data.bilstm.f1_score}%</td></tr>
           <tr><td><b>DistilBERT</b></td><td>${data.distilbert.accuracy}%</td><td>${data.distilbert.precision}%</td><td>${data.distilbert.recall}%</td><td>${data.distilbert.f1_score}%</td></tr>
         `;
-        status.textContent = "Terhubung ke backend Flask!";
+        status.textContent = " Terhubung ke backend Flask!";
         status.style.color = "#4ade80";
       } catch (err) {
-        status.textContent = "Gagal terhubung. Pastikan backend Flask sedang berjalan.";
+        status.textContent = " Gagal terhubung. Pastikan backend Flask sedang berjalan.";
         status.style.color = "#f87171";
       }
     }
@@ -170,7 +170,7 @@
 
       if (!text) return alert("Masukkan teks terlebih dahulu!");
       btn.disabled = true;
-      btn.textContent = "Menganalisis...";
+      btn.textContent = " Menganalisis...";
 
       try {
         const res = await fetch(`${url}/api/predict`, {
@@ -184,7 +184,7 @@
         const badge = document.getElementById("resultBadge");
         const isAi = data.label === "AI-Generated";
         badge.className = `badge ${isAi ? "ai" : "human"}`;
-        badge.textContent = isAi ? "Prediksi: Teks Buatan AI" : "Prediksi: Tulisan Manusia";
+        badge.textContent = isAi ? " Prediksi: Teks Buatan AI" : " Prediksi: Tulisan Manusia";
 
         document.getElementById("txtHuman").textContent = `${data.prob_human}%`;
         document.getElementById("barHuman").style.width = `${data.prob_human}%`;
