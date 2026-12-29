@@ -3,116 +3,661 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI vs Human Text Detector | Deep Learning & XAI</title>
+  <title>AI vs Human Text Detector — Deep Learning &amp; XAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0f172a; --card: #1e293b; --border: #334155;
-      --text: #f8fafc; --muted: #94a3b8;
-      --ai: #f97316; --human: #38bdf8; --accent: #6366f1;
+      --bg-base: #070b14;
+      --bg-elevated: #0f172a;
+      --card: rgba(15, 23, 42, 0.78);
+      --card-solid: #111a2e;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-focus: rgba(99, 102, 241, 0.65);
+      --text: #f8fafc;
+      --text-soft: #cbd5e1;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-glow: rgba(99, 102, 241, 0.35);
+      --ai: #f97316;
+      --ai-soft: rgba(249, 115, 22, 0.14);
+      --human: #0ea5e9;
+      --human-soft: rgba(14, 165, 233, 0.14);
+      --success: #22c55e;
+      --danger: #ef4444;
+      --radius: 16px;
+      --radius-sm: 10px;
     }
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 24px; }
-    .container { max-width: 920px; margin: 0 auto; }
-    header { text-align: center; margin-bottom: 28px; }
-    header h1 { margin: 0 0 8px; font-size: 1.9rem; }
-    header p { margin: 0; color: var(--muted); }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(99, 102, 241, 0.22), transparent),
+        radial-gradient(ellipse 60% 40% at 90% 10%, rgba(14, 165, 233, 0.10), transparent),
+        radial-gradient(ellipse 50% 40% at 10% 80%, rgba(249, 115, 22, 0.07), transparent);
+      padding: 32px 20px 60px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    /* HEADER */
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+      padding: 12px 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #c7d2fe;
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.85rem, 4vw, 2.55rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      background: linear-gradient(135deg, #ffffff 30%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      margin: 0 auto;
+      max-width: 620px;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    header p b {
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+
+    /* CARDS */
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 22px; margin-bottom: 20px;
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      transition: border-color 0.2s ease;
     }
-    .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
-    label { font-size: 0.9rem; color: var(--muted); display: block; margin-bottom: 6px; }
-    input[type="text"], select, textarea {
-      width: 100%; background: #0f172a; color: var(--text);
-      border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 0.95rem;
+
+    .card:hover {
+      border-color: rgba(148, 163, 184, 0.22);
     }
-    textarea { min-height: 150px; resize: vertical; line-height: 1.5; }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* CONNECTION BAR */
+    .api-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: stretch;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+      box-shadow: 0 0 0 3px rgba(148, 163, 184, 0.15);
+      transition: all 0.25s ease;
+    }
+
+    .status-pill.connected {
+      color: #4ade80;
+    }
+    .status-pill.connected .status-dot {
+      background: var(--success);
+      box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
+    }
+
+    .status-pill.error {
+      color: #f87171;
+    }
+    .status-pill.error .status-dot {
+      background: var(--danger);
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.2);
+    }
+
+    /* FORM ELEMENTS */
+    label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-soft);
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      background: rgba(7, 11, 20, 0.85);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      font-size: 0.93rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+    }
+
+    textarea {
+      min-height: 170px;
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    textarea::placeholder {
+      color: #64748b;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: end;
+      margin-bottom: 18px;
+    }
+
+    .sample-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .textarea-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* BUTTONS */
     button {
-      background: var(--accent); color: white; border: none;
-      padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--accent) 0%, #4f46e5 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 11px 22px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      box-shadow: 0 6px 18px var(--accent-glow);
     }
-    button:hover { opacity: 0.9; }
-    button.secondary { background: #334155; font-size: 0.85rem; padding: 7px 12px; }
-    .result-box { display: none; margin-top: 20px; border-top: 1px solid var(--border); padding-top: 20px; }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(99, 102, 241, 0.45);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    button.secondary {
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text-soft);
+      border: 1px solid var(--border);
+      box-shadow: none;
+      font-size: 0.84rem;
+      padding: 10px 14px;
+    }
+
+    button.secondary:hover:not(:disabled) {
+      background: rgba(51, 65, 85, 0.95);
+      color: #ffffff;
+      border-color: rgba(148, 163, 184, 0.3);
+      box-shadow: none;
+    }
+
+    button.ghost {
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      color: var(--muted);
+      padding: 4px 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    button.ghost:hover {
+      color: var(--text);
+      transform: none;
+      box-shadow: none;
+    }
+
+    .action-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* CUSTOM TOGGLE CHECKBOX */
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.88rem;
+      color: var(--text-soft);
+    }
+
+    .toggle input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* RESULT SECTION */
+    .result-box {
+      display: none;
+      margin-top: 24px;
+      padding: 22px;
+      border-radius: 14px;
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid var(--border);
+      animation: fadeSlideIn 0.35s ease;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
     .badge {
-      display: inline-block; padding: 6px 14px; border-radius: 999px;
-      font-weight: 700; font-size: 1rem; margin-bottom: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.01em;
     }
-    .badge.ai { background: rgba(249,115,22,0.2); color: var(--ai); border: 1px solid var(--ai); }
-    .badge.human { background: rgba(56,189,248,0.2); color: var(--human); border: 1px solid var(--human); }
-    .bar-wrap { margin: 10px 0; }
-    .bar-label { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; }
-    .bar-bg { background: #0f172a; height: 12px; border-radius: 6px; overflow: hidden; }
-    .bar-fill { height: 100%; transition: width 0.4s ease; }
-    .lime-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    .chip { padding: 5px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; }
-    .chip.ai { background: rgba(249,115,22,0.22); color: #fdba74; border: 1px solid var(--ai); }
-    .chip.human { background: rgba(56,189,248,0.22); color: #7dd3fc; border: 1px solid var(--human); }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-size: 0.85rem; text-transform: uppercase; }
-    .status { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+
+    .badge.ai {
+      background: var(--ai-soft);
+      color: #fdba74;
+      border: 1px solid rgba(249, 115, 22, 0.5);
+    }
+
+    .badge.human {
+      background: var(--human-soft);
+      color: #7dd3fc;
+      border: 1px solid rgba(14, 165, 233, 0.5);
+    }
+
+    .prob-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .prob-card {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--text-soft);
+    }
+
+    .bar-value {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .bar-bg {
+      background: rgba(7, 11, 20, 0.95);
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* LIME SECTION */
+    .lime-section {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .lime-legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .lime-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip.ai {
+      background: var(--ai-soft);
+      color: #fdba74;
+      border: 1px solid rgba(249, 115, 22, 0.4);
+    }
+
+    .chip.human {
+      background: var(--human-soft);
+      color: #7dd3fc;
+      border: 1px solid rgba(14, 165, 233, 0.4);
+    }
+
+    /* TABLE */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(7, 11, 20, 0.45);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .model-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .model-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.16);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 0.82rem;
+      color: #64748b;
+    }
+
+    @media (max-width: 680px) {
+      .controls-grid,
+      .prob-grid {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        padding: 18px;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1> Deteksi Teks Buatan AI vs. Tulisan Manusia</h1>
-      <p>Perbandingan Model Deep Learning <b>BiLSTM</b> &amp; <b>DistilBERT</b> dengan <b>Explainable AI (LIME)</b></p>
+      <div class="eyebrow">Final Exam &bull; Machine Learning &amp; XAI</div>
+      <h1>Deteksi Teks Buatan AI vs. Tulisan Manusia</h1>
+      <p>
+        Analisis keaslian teks berbasis dua arsitektur <b>Deep Learning</b>
+        (<b>BiLSTM</b> &amp; <b>DistilBERT</b>) yang dilengkapi interpretasi kata
+        <b>Explainable AI (LIME)</b>.
+      </p>
     </header>
 
     <!-- KONFIGURASI API -->
     <div class="card">
-      <label for="apiUrl">URL Backend Flask API (Lokal atau Hugging Face / Render):</label>
-      <div class="row" style="margin-bottom:0;">
-        <input type="text" id="apiUrl" value="http://127.0.0.1:5000" style="flex:1;" />
+      <div class="card-header">
+        <h2 class="card-title">Koneksi Backend API</h2>
+        <span class="card-subtitle">Flask Lokal / Cloudflare Tunnel / Hugging Face</span>
+      </div>
+      <div class="api-bar">
+        <input type="text" id="apiUrl" value="http://127.0.0.1:5000" style="flex: 1; min-width: 240px;" />
         <button class="secondary" onclick="loadMetrics()">Hubungkan &amp; Muat Metrik</button>
       </div>
-      <div id="apiStatus" class="status">Status: Siap dihubungkan ke server Flask.</div>
+      <div id="apiStatus" class="status-pill">
+        <span class="status-dot"></span>
+        <span id="apiStatusText">Siap dihubungkan ke server Flask.</span>
+      </div>
     </div>
 
     <!-- FORM DETEKSI -->
     <div class="card">
-      <div class="row">
-        <div style="flex:1; min-width:220px;">
-          <label for="modelSelect">Pilih Model Deep Learning:</label>
+      <div class="card-header">
+        <h2 class="card-title">Ruang Analisis Teks</h2>
+        <span class="card-subtitle">Dilatih pada 60.000 data seimbang</span>
+      </div>
+
+      <div class="controls-grid">
+        <div>
+          <label for="modelSelect">Pilih Model Deep Learning</label>
           <select id="modelSelect">
-            <option value="bilstm">BiLSTM (Cepat &amp; Ringan)</option>
-            <option value="distilbert">DistilBERT (Akurasi Tinggi)</option>
+            <option value="bilstm">BiLSTM — Cepat &amp; Ringan (98.92%)</option>
+            <option value="distilbert">DistilBERT — Akurasi Tinggi (99.67%)</option>
           </select>
         </div>
-        <div style="display:flex; gap:8px; align-items:flex-end; padding-top:20px;">
+        <div class="sample-group">
           <button class="secondary" onclick="fillSample('ai')">Contoh Teks AI</button>
           <button class="secondary" onclick="fillSample('human')">Contoh Teks Manusia</button>
         </div>
       </div>
 
-      <label for="inputText">Masukkan Teks / Esai (Bahasa Inggris):</label>
-      <textarea id="inputText" placeholder="Tempelkan paragraf esai di sini..."></textarea>
+      <label for="inputText">Masukkan Teks atau Esai (Bahasa Inggris)</label>
+      <textarea
+        id="inputText"
+        placeholder="Tempelkan paragraf esai, artikel, atau kalimat bahasa Inggris di sini untuk dianalisis..."
+        oninput="updateCharCount()"
+      ></textarea>
+      <div class="textarea-meta">
+        <span id="wordCount">0 kata &bull; 0 karakter</span>
+        <button class="ghost" onclick="clearText()">Bersihkan teks</button>
+      </div>
 
-      <div class="row" style="margin-top:14px; justify-content:space-between;">
-        <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer;">
-          <input type="checkbox" id="useLime" checked /> Aktifkan Explainable AI (LIME)
+      <div class="action-row">
+        <label class="toggle">
+          <input type="checkbox" id="useLime" checked />
+          Aktifkan Explainable AI (LIME)
         </label>
-        <button id="btnPredict" onclick="analyzeText()">🔍 Analisis Teks</button>
+        <button id="btnPredict" onclick="analyzeText()">Analisis Teks</button>
       </div>
 
       <!-- HASIL PREDIKSI -->
       <div id="resultBox" class="result-box">
-        <div id="resultBadge" class="badge"></div>
-
-        <div class="bar-wrap">
-          <div class="bar-label"><span> Tulisan Manusia (Human)</span><span id="txtHuman">0%</span></div>
-          <div class="bar-bg"><div id="barHuman" class="bar-fill" style="background:var(--human); width:0%;"></div></div>
-        </div>
-        <div class="bar-wrap">
-          <div class="bar-label"><span> Buatan AI (AI-Generated)</span><span id="txtAi">0%</span></div>
-          <div class="bar-bg"><div id="barAi" class="bar-fill" style="background:var(--ai); width:0%;"></div></div>
+        <div class="result-top">
+          <div id="resultBadge" class="badge"></div>
+          <span id="resultModelInfo" class="card-subtitle"></span>
         </div>
 
-        <div id="limeSection" style="margin-top:18px;">
-          <label><b> Explainable AI (LIME) — Kata Paling Berpengaruh:</b></label>
-          <div class="status" style="margin-top:0;">Oranye = mendorong ke arah <b>AI</b> | Biru = mendorong ke arah <b>Manusia</b></div>
+        <div class="prob-grid">
+          <div class="prob-card">
+            <div class="bar-label">
+              <span>Tulisan Manusia (Human)</span>
+              <span id="txtHuman" class="bar-value">0%</span>
+            </div>
+            <div class="bar-bg">
+              <div id="barHuman" class="bar-fill" style="background: linear-gradient(90deg, #0284c7, #38bdf8); width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="prob-card">
+            <div class="bar-label">
+              <span>Buatan AI (AI-Generated)</span>
+              <span id="txtAi" class="bar-value">0%</span>
+            </div>
+            <div class="bar-bg">
+              <div id="barAi" class="bar-fill" style="background: linear-gradient(90deg, #ea580c, #fb923c); width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="limeSection" class="lime-section">
+          <label style="margin-bottom: 6px;"><b>Explainable AI (LIME) — Kata Paling Berpengaruh</b></label>
+          <div class="lime-legend">
+            <span><span class="legend-dot" style="background: var(--ai);"></span>Oranye: mendorong ke arah <b>AI</b></span>
+            <span><span class="legend-dot" style="background: var(--human);"></span>Biru: mendorong ke arah <b>Manusia</b></span>
+          </div>
           <div id="limeChips" class="lime-chips"></div>
         </div>
       </div>
@@ -120,17 +665,38 @@
 
     <!-- TABEL PERBANDINGAN MODEL -->
     <div class="card">
-      <h3 style="margin-top:0;"> Perbandingan Performa Model (Test Set)</h3>
-      <table>
-        <thead>
-          <tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-Score</th></tr>
-        </thead>
-        <tbody id="metricsBody">
-          <tr><td>BiLSTM</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
-          <tr><td>DistilBERT</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
-        </tbody>
-      </table>
+      <div class="card-header">
+        <h2 class="card-title">Perbandingan Performa Model (Test Set)</h2>
+        <span class="card-subtitle">Evaluasi pada 6.000 data uji</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Accuracy</th>
+              <th>Precision</th>
+              <th>Recall</th>
+              <th>F1-Score</th>
+            </tr>
+          </thead>
+          <tbody id="metricsBody">
+            <tr>
+              <td><span class="model-tag">BiLSTM</span></td>
+              <td>-</td><td>-</td><td>-</td><td>-</td>
+            </tr>
+            <tr>
+              <td><span class="model-tag">DistilBERT</span></td>
+              <td>-</td><td>-</td><td>-</td><td>-</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
+
+    <footer>
+      Informatics Laboratory &bull; Universitas Muhammadiyah Malang &bull; Machine Learning Final Exam 2026
+    </footer>
   </div>
 
   <script>
@@ -139,25 +705,56 @@
       human: "Honestly, I didn't expect our group project to work out this well. We stayed up till 2 AM fixing a weird bug in the code, drank way too much coffee, and somehow managed to finish the slides right before class started."
     };
 
+    function updateCharCount() {
+      const text = document.getElementById("inputText").value;
+      const trimmed = text.trim();
+      const words = trimmed ? trimmed.split(/\s+/).length : 0;
+      document.getElementById("wordCount").textContent = `${words} kata • ${text.length} karakter`;
+    }
+
     function fillSample(type) {
       document.getElementById("inputText").value = samples[type];
+      updateCharCount();
+    }
+
+    function clearText() {
+      document.getElementById("inputText").value = "";
+      document.getElementById("resultBox").style.display = "none";
+      updateCharCount();
     }
 
     async function loadMetrics() {
       const url = document.getElementById("apiUrl").value.replace(/\/$/, "");
-      const status = document.getElementById("apiStatus");
+      const statusPill = document.getElementById("apiStatus");
+      const statusText = document.getElementById("apiStatusText");
+
+      statusPill.className = "status-pill";
+      statusText.textContent = "Menghubungkan ke backend Flask...";
+
       try {
         const res = await fetch(`${url}/api/metrics`);
         const data = await res.json();
         document.getElementById("metricsBody").innerHTML = `
-          <tr><td><b>BiLSTM</b></td><td>${data.bilstm.accuracy}%</td><td>${data.bilstm.precision}%</td><td>${data.bilstm.recall}%</td><td>${data.bilstm.f1_score}%</td></tr>
-          <tr><td><b>DistilBERT</b></td><td>${data.distilbert.accuracy}%</td><td>${data.distilbert.precision}%</td><td>${data.distilbert.recall}%</td><td>${data.distilbert.f1_score}%</td></tr>
+          <tr>
+            <td><span class="model-tag">BiLSTM</span></td>
+            <td>${data.bilstm.accuracy}%</td>
+            <td>${data.bilstm.precision}%</td>
+            <td>${data.bilstm.recall}%</td>
+            <td><b>${data.bilstm.f1_score}%</b></td>
+          </tr>
+          <tr>
+            <td><span class="model-tag">DistilBERT <span class="model-badge">Terbaik</span></span></td>
+            <td><b>${data.distilbert.accuracy}%</b></td>
+            <td>${data.distilbert.precision}%</td>
+            <td>${data.distilbert.recall}%</td>
+            <td><b>${data.distilbert.f1_score}%</b></td>
+          </tr>
         `;
-        status.textContent = " Terhubung ke backend Flask!";
-        status.style.color = "#4ade80";
+        statusPill.className = "status-pill connected";
+        statusText.textContent = "Terhubung ke backend Flask! Metrik berhasil dimuat.";
       } catch (err) {
-        status.textContent = " Gagal terhubung. Pastikan backend Flask sedang berjalan.";
-        status.style.color = "#f87171";
+        statusPill.className = "status-pill error";
+        statusText.textContent = "Gagal terhubung. Pastikan backend Flask sedang berjalan.";
       }
     }
 
@@ -170,7 +767,7 @@
 
       if (!text) return alert("Masukkan teks terlebih dahulu!");
       btn.disabled = true;
-      btn.textContent = " Menganalisis...";
+      btn.textContent = "Menganalisis...";
 
       try {
         const res = await fetch(`${url}/api/predict`, {
@@ -184,7 +781,10 @@
         const badge = document.getElementById("resultBadge");
         const isAi = data.label === "AI-Generated";
         badge.className = `badge ${isAi ? "ai" : "human"}`;
-        badge.textContent = isAi ? " Prediksi: Teks Buatan AI" : " Prediksi: Tulisan Manusia";
+        badge.textContent = isAi ? "Prediksi: Teks Buatan AI" : "Prediksi: Tulisan Manusia";
+
+        document.getElementById("resultModelInfo").textContent =
+          `Model: ${model === "distilbert" ? "DistilBERT" : "BiLSTM"}`;
 
         document.getElementById("txtHuman").textContent = `${data.prob_human}%`;
         document.getElementById("barHuman").style.width = `${data.prob_human}%`;
@@ -198,7 +798,7 @@
           data.lime.forEach(item => {
             const cls = item.weight > 0 ? "ai" : "human";
             const sign = item.weight > 0 ? "+" : "";
-            limeChips.innerHTML += `<span class="chip ${cls}">${item.word} (${sign}${item.weight})</span>`;
+            limeChips.innerHTML += `<span class="chip ${cls}">${item.word} <span style="opacity:0.8">(${sign}${item.weight})</span></span>`;
           });
         } else {
           document.getElementById("limeSection").style.display = "none";
@@ -208,7 +808,7 @@
         alert("Gagal memproses: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.textContent = " Analisis Teks";
+        btn.textContent = "Analisis Teks";
       }
     }
 
