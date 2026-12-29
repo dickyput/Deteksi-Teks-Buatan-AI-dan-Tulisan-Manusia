@@ -1,0 +1,14 @@
+{
+  "bilstm": {
+    "accuracy": 98.92,
+    "precision": 98.54,
+    "recall": 99.3,
+    "f1_score": 98.92
+  },
+  "distilbert": {
+    "accuracy": 99.67,
+    "precision": 99.6,
+    "recall": 99.73,
+    "f1_score": 99.67
+  }
+}

@@ -16,3 +16,9 @@ logs/
 backend/models/distilbert/
 backend/models/*.keras
 backend/models/*.pkl
+
+backend/models/distilbert/
+backend/models/*.keras
+backend/models/*.pkl
+.venv/
+dataset/*.csv
