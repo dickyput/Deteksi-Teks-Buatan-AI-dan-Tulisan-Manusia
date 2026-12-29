@@ -12,3 +12,7 @@ venv/
 # Training results sementara
 results/
 logs/
+
+backend/models/distilbert/
+backend/models/*.keras
+backend/models/*.pkl
